@@ -27,8 +27,12 @@ export function gap(plan: Blueprint) {
 export function readBlueprint(key: string): Blueprint | null {
   const raw = localStorage.getItem(key);
   if (raw === null) return null;
+  return parseBlueprint(raw);
+}
+
+export function parseBlueprint(raw: string): Blueprint {
   const data = JSON.parse(raw);
-  if (!data || !Object.prototype.hasOwnProperty.call(goals, data.goal) ||
+  if (!data || typeof data.goal !== "string" || !Object.prototype.hasOwnProperty.call(goals, data.goal) ||
       ![data.city, data.role, data.vision, data.action, data.completed].every(v => typeof v === "string") ||
       ![data.actual, data.target].every(n => Number.isFinite(n) && n >= 0 && n <= 168)) {
     throw new Error("Invalid blueprint");

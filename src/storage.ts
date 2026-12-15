@@ -47,7 +47,7 @@ function validTime(value: unknown) {
   return nonempty(value) && Number.isFinite(Date.parse(value));
 }
 
-function isPlan(plan: unknown): plan is NavigatorPlan {
+export function isPlan(plan: unknown): plan is NavigatorPlan {
   if (!isRecord(plan) || !nonempty(plan.sourceBundleId) ||
       !nonempty(plan.sourceOptionId) || !nonempty(plan.title) ||
       !validTime(plan.activatedAt) ||

@@ -1,3 +1,4 @@
+import { ImportBackup } from "./Backup";
 import { openSpace, spaceId } from "../space";
 import { useState } from "react";
 import { createSession, saveSession, type UserSession } from "../auth";
@@ -78,6 +79,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             {create ? "进入已有空间" : "首次使用或升级 · 创建本地空间"}
           </button>
         </form>
+        <ImportBackup onLogin={onLogin} />
       </main>
     </div>
   );

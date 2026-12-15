@@ -19,7 +19,7 @@ export function lastWeek(today: string) {
   });
 }
 
-function valid(entry: Entry | null): entry is Entry {
+export function validEntry(entry: Entry | null): entry is Entry {
   if (!entry || typeof entry.note !== "string" || typeof entry.date !== "string" ||
       localDate(new Date(entry.date + "T12:00:00")) !== entry.date) return false;
   if (!entry.inputs) return !!entry.note.trim();
@@ -30,14 +30,14 @@ function valid(entry: Entry | null): entry is Entry {
 
 export function readEntries(key: string): Entry[] {
   const data = JSON.parse(localStorage.getItem(key) ?? "[]");
-  if (!Array.isArray(data) || !data.every(valid)) throw new Error("Invalid journal");
+  if (!Array.isArray(data) || !data.every(validEntry)) throw new Error("Invalid journal");
   return data;
 }
 
 export function writeEntry(key: string, date: string, entry?: Entry) {
   const entries = readEntries(key).filter(item => item.date !== date);
   if (entry) {
-    if (!valid(entry) || entry.date !== date) throw new Error("Invalid entry");
+    if (!validEntry(entry) || entry.date !== date) throw new Error("Invalid entry");
     entries.push(entry);
   }
   entries.sort((a, b) => b.date.localeCompare(a.date));

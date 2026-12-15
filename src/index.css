@@ -1740,3 +1740,22 @@ body::before {
 .today-card button { margin-bottom: .25rem; }
 .app-topbar-brand { min-width: 0; }
 .app-topbar-sub { max-width: 24vw; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+
+.backup { border-top: 1px solid var(--border-strong); margin-top: .75rem; }
+.backup fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.backup label { display: block; font-size: .88rem; margin-bottom: .9rem; }
+.backup input {
+  display: block;
+  margin-top: .4rem;
+  width: 100%;
+  min-width: 0;
+  padding: .65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+.backup button { margin: 0 .35rem .5rem 0; }
+.backup [role=alert] { color: var(--accent-rose); }
+.backup [role=status] { color: var(--accent-cyan); }

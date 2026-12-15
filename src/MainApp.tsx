@@ -1,3 +1,4 @@
+import { ExportBackup } from "./components/Backup";
 import { Journal } from "./components/Journal";
 import { localDate } from "./journal";
 import { useLocalDay } from "./useLocalDay";
@@ -251,6 +252,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
             onOpenNavigator={() => setTab("navigator")}
           />
           </details>
+          <ExportBackup space={session.space} saved={saved} />
         </div>
 
         <div
