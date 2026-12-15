@@ -1,8 +1,10 @@
 import { DailySummary } from "./components/Dimensions";
-import type { Ratings } from "./dimensions";
+import { Weekly } from "./components/Weekly";
+import { actions, type Blueprint } from "./blueprint";
+import { monday } from "./weekly";
 import { ExportBackup } from "./components/Backup";
 import { Journal } from "./components/Journal";
-import { localDate } from "./journal";
+import { localDate, type Entry } from "./journal";
 import { useLocalDay } from "./useLocalDay";
 import { useEffect, useMemo, useState } from "react";
 import type { UserSession } from "./auth";
@@ -67,6 +69,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     [snapshot, journey]
   );
 
+  const [intentions, setIntentions] = useState(initial.intentions ?? {});
   const [saved, setSaved] = useState(true);
   useEffect(() => {
     setSaved(savePersistedState({
@@ -76,8 +79,9 @@ export function MainApp({ session, onLogout }: MainAppProps) {
       advisorFeedback,
       focusAreas,
       navigatorPlan,
+      intentions,
     }, key));
-  }, [key, inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
+  }, [key, intentions, inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
 
   const activateNavigatorPlan = (
     bundle: NodeAdviceBundle,
@@ -100,7 +104,8 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     navigatorPlan != null &&
     groupTasks(navigatorPlan, new Date()).today.some((t) => !t.completed);
 
-  const [dailyRatings, setDailyRatings] = useState<Ratings>();
+  const [entries, setEntries] = useState<Entry[] | null>([]);
+  const [profile, setProfile] = useState<Blueprint | null>();
   const today = localDate(new Date());
   function openJournal() {
     setTab("metrics");
@@ -232,9 +237,12 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           hidden={tab !== "home"}
           className="tab-panel tab-panel--home"
         >
-          <Today space={session.space} today={today} plan={navigatorPlan}
+          <Today onProfile={setProfile} space={session.space} today={today} plan={navigatorPlan}
             openPlan={() => setTab("navigator")} openJournal={openJournal} />
-          <DailySummary ratings={dailyRatings} open={() => {
+          {profile !== undefined && <Weekly key={monday(today)} today={today}
+            entries={entries} items={profile ? actions(profile) : []} saved={saved}
+            intentions={intentions} onChange={setIntentions} />}
+          <DailySummary ratings={entries?.find(e => e.date === today)?.ratings} open={() => {
             setTab("metrics");
             requestAnimationFrame(() => document.getElementById("dimensions")?.scrollIntoView());
           }} />
@@ -359,7 +367,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
 
           <div id="daily-review">
             <MetricSliders inputs={inputs} onChange={setInputs} />
-            <Journal onRatings={setDailyRatings} focusAreas={focusAreas} key={today} today={today} inputs={inputs} space={session.space} />
+            <Journal onEntries={setEntries} focusAreas={focusAreas} key={today} today={today} inputs={inputs} space={session.space} />
           </div>
 
           <section className="gauge-grid gauge-grid--metrics" aria-label="人生指标">

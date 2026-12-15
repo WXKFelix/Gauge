@@ -24,8 +24,8 @@ const fields = {
   meaningScore: "意义分",
 };
 
-export function Journal({ today, inputs, space, focusAreas, onRatings }: {
-  onRatings?: (ratings?: Ratings) => void;
+export function Journal({ today, inputs, space, focusAreas, onEntries }: {
+  onEntries?: (entries: Entry[] | null) => void;
   today: string;
   inputs: QuantifiedLifeInputs;
   space: string;
@@ -39,7 +39,7 @@ export function Journal({ today, inputs, space, focusAreas, onRatings }: {
   });
   const current = entries?.find(e => e.date === today);
   const [ratings, setRatings] = useState<Ratings>(current?.ratings ?? {});
-  useEffect(() => { onRatings?.(current?.ratings); }, [current, onRatings]);
+  useEffect(() => { onEntries?.(entries); }, [entries, onEntries]);
   const [note, setNote] = useState(current?.note ?? "");
   const [attach, setAttach] = useState(false);
   const [message, setMessage] = useState("");

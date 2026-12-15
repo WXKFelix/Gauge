@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { actions, goals, gap, history, readBlueprint, replaceActions, toggleDay,
   type Blueprint, type Goal, type Action } from "../blueprint";
 import { blueprintKey } from "../space";
@@ -8,6 +8,7 @@ import { WeekBudget } from "./WeekBudget";
 
 interface Props {
   space: string;
+  onProfile?: (profile: Blueprint | null | undefined) => void;
   today: string;
   plan: NavigatorPlan | null;
   openPlan: () => void;
@@ -21,11 +22,12 @@ const starters = [
   ["family", "和家人聊一会儿", "放下手机后"],
 ] as const;
 
-export function Today({ space, today, plan, openPlan, openJournal }: Props) {
+export function Today({ space, onProfile, today, plan, openPlan, openJournal }: Props) {
   const key = blueprintKey(space);
   const [profile, setProfile] = useState(() => {
     try { return readBlueprint(key); } catch { return undefined; }
   });
+  useEffect(() => { onProfile?.(profile); }, [profile, onProfile]);
   const [editing, setEditing] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [goal, setGoal] = useState<Goal>(profile?.goal ?? "free");

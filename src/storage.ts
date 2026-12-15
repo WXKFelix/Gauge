@@ -1,3 +1,4 @@
+import { validIntentions, type Intentions } from "./weekly";
 import { DEFAULT_QUANTIFIED_LIFE, type QuantifiedLifeInputs } from "./quantified-life";
 import {
   DEFAULT_JOURNEY,
@@ -19,6 +20,7 @@ export interface PersistedAppState {
   advisorFeedback: AdvisorFeedback[];
   focusAreas: FocusAreaId[];
   navigatorPlan: NavigatorPlan | null;
+  intentions?: Intentions;
 }
 
 export function defaultPersistedState(): PersistedAppState {
@@ -96,6 +98,7 @@ export function parsePersistedState(raw: string | null): PersistedAppState {
       advisorFeedback,
       focusAreas,
       navigatorPlan,
+      intentions: validIntentions(data.intentions) ? data.intentions : {},
     };
   } catch {
     return defaultPersistedState();
