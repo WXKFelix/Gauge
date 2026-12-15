@@ -1,3 +1,4 @@
+import { journalKey } from "../space";
 import { useState } from "react";
 import { lastWeek, readEntries, writeEntry, type Entry } from "../journal";
 import { buildQuantifiedLifeSnapshot, type QuantifiedLifeInputs } from "../quantified-life";
@@ -21,15 +22,15 @@ const fields = {
   meaningScore: "意义分",
 };
 
-export function Journal({ today, inputs, name, focusAreas }: {
+export function Journal({ today, inputs, space, focusAreas }: {
   today: string;
   inputs: QuantifiedLifeInputs;
-  name: string;
+  space: string;
   focusAreas: FocusAreaId[];
 }) {
   const areas = focusAreas.filter(id => Object.prototype.hasOwnProperty.call(prompts, id));
   const prompt = prompts[areas[Number(today.slice(-2)) % areas.length]] ?? prompts.daily;
-  const key = "quantified-life:journal:v1:" + name;
+  const key = journalKey(space);
   const [entries, setEntries] = useState<Entry[] | null>(() => {
     try { return readEntries(key); } catch { return null; }
   });
@@ -68,7 +69,7 @@ export function Journal({ today, inputs, name, focusAreas }: {
   return (
     <section className="metric-sliders journal" aria-label="每日回顾">
       <h2>记今天 <small>{today}</small></h2>
-      <p className="metric-sliders-lede">可以只写一句话。记录按昵称保存在本机，同名可见。</p>
+      <p className="metric-sliders-lede">可以只写一句话。记录保存在当前本地空间。</p>
       <textarea aria-label="今天想记住的事" maxLength={500} rows={3}
         placeholder={prompt} value={note}
         onChange={e => { setNote(e.target.value); setMessage(""); }} />

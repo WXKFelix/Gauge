@@ -1697,3 +1697,46 @@ body::before {
 .journal summary { padding: .75rem 0; cursor: pointer; color: var(--accent-cyan); }
 .journal article { border-top: 1px solid var(--border-strong); padding: 1rem 0; }
 .journal article p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+
+.space-info, .today-card p, .today-more p {
+  font-size: .85rem;
+  color: #adbed3;
+  line-height: 1.65;
+}
+.login-form [role=alert], .today-card [role=alert] { color: var(--accent-rose); }
+.today-card {
+  margin: .5rem 0 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid #26435e;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 100% 0%, #144155, transparent 65%), #0b1729;
+  overflow-wrap: anywhere;
+}
+.today-card h1 { margin: 1rem 0; font-size: clamp(1.35rem, 4vw, 2rem); }
+.today-card h2 { font-size: 1.1rem; margin: .55rem 0 1rem; }
+.today-card small { color: #74dfed; font-size: .74rem; letter-spacing: .06em; }
+.today-line { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.today-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.today-card label { display: block; font-size: .85rem; color: #beccdf; margin-bottom: 1rem; }
+.today-card input, .today-card select {
+  display: block;
+  margin-top: .45rem;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1rem;
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid var(--border-strong);
+  color: white;
+  background: #071120;
+}
+.today-hours { font-size: .8rem; color: #adbed3; }
+.today-hours strong { display: block; font-size: 1.6rem; color: white; }
+.today-hours div:last-child strong { color: #67e8f9; }
+.today-step, .today-plan { border-top: 1px solid #294258; padding-top: 1rem; }
+.today-plan, .today-more summary { cursor: pointer; color: #a5f3fc; font-size: .95rem; }
+.today-plan { width: 100%; background: transparent; border-width: 1px 0 0; margin-top: 1rem; text-align: left; }
+.today-more summary { padding: 1rem 0; }
+.today-card button { margin-bottom: .25rem; }
+.app-topbar-brand { min-width: 0; }
+.app-topbar-sub { max-width: 24vw; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }

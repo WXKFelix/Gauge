@@ -102,17 +102,17 @@ export function parsePersistedState(raw: string | null): PersistedAppState {
   }
 }
 
-export function loadPersistedState(): PersistedAppState {
+export function loadPersistedState(key = STORAGE_KEY): PersistedAppState {
   try {
-    return parsePersistedState(localStorage.getItem(STORAGE_KEY));
+    return parsePersistedState(localStorage.getItem(key));
   } catch {
     return defaultPersistedState();
   }
 }
 
-export function savePersistedState(state: PersistedAppState): boolean {
+export function savePersistedState(state: PersistedAppState, key = STORAGE_KEY): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
     return true;
   } catch {
     return false;

@@ -9,7 +9,8 @@ import { FocusPicker } from "./components/FocusPicker";
 import { Gauge } from "./components/Gauge";
 import { HeroMeaningCard } from "./components/HeroMeaningCard";
 import { HomeNodeTeaser } from "./components/HomeNodeTeaser";
-import { HomeWelcome } from "./components/HomeWelcome";
+import { Today } from "./components/Today";
+import { stateKey } from "./space";
 import { JourneyStrip } from "./components/JourneyStrip";
 import { Logo } from "./components/Logo";
 import { MetricSliders } from "./components/MetricSliders";
@@ -41,7 +42,8 @@ export interface MainAppProps {
 
 export function MainApp({ session, onLogout }: MainAppProps) {
   const [tab, setTab] = useState<AppTabId>("home");
-  const [initial] = useState(loadPersistedState);
+  const key = stateKey(session.space);
+  const [initial] = useState(() => loadPersistedState(key));
   const [inputs, setInputs] = useState(initial.inputs);
   const [journey, setJourney] = useState(initial.journey);
   const [advisorFeedback, setAdvisorFeedback] = useState(initial.advisorFeedback);
@@ -71,8 +73,8 @@ export function MainApp({ session, onLogout }: MainAppProps) {
       advisorFeedback,
       focusAreas,
       navigatorPlan,
-    }));
-  }, [inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
+    }, key));
+  }, [key, inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
 
   const activateNavigatorPlan = (
     bundle: NodeAdviceBundle,
@@ -226,11 +228,12 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           hidden={tab !== "home"}
           className="tab-panel tab-panel--home"
         >
-          <HomeWelcome
-            displayName={session.displayName}
-            stageLabel={snapshot.currentStage.label}
-            meaningScore={snapshot.meaningScore}
-          />
+          <Today space={session.space} today={today} plan={navigatorPlan}
+            openPlan={() => setTab("navigator")} openJournal={openJournal} />
+          <FocusPicker selected={focusAreas} onChange={setFocusAreas} />
+          <details className="today-more">
+            <summary>仪表与节点建议</summary>
+            <p>初始年龄和分数是示例。请在「指标」按实际情况调整，分数仅供自我观察。</p>
           <HeroMeaningCard
             meaningScore={snapshot.meaningScore}
             stageLabel={snapshot.currentStage.label}
@@ -238,7 +241,6 @@ export function MainApp({ session, onLogout }: MainAppProps) {
             age={snapshot.age}
             gaugeSize={heroGaugeSize}
           />
-          <FocusPicker selected={focusAreas} onChange={setFocusAreas} />
           <QuickMetricRow items={quickMetrics} />
           <HomeNodeTeaser
             bundle={nodeAdvice.primary}
@@ -248,11 +250,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
             onOpenNodes={() => setTab("nodes")}
             onOpenNavigator={() => setTab("navigator")}
           />
-          <p className="home-hint">
-            {focusAreas.includes("relationship")
-              ? "「坐标」记录对你重要的地点；「节点」在关键年龄给出最优解与备选路径。"
-              : "「指标」滑块可即时预览不同人生状态下的推荐方案。"}
-          </p>
+          </details>
         </div>
 
         <div
@@ -352,7 +350,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
 
           <div id="daily-review">
             <MetricSliders inputs={inputs} onChange={setInputs} />
-            <Journal focusAreas={focusAreas} key={today} today={today} inputs={inputs} name={session.displayName} />
+            <Journal focusAreas={focusAreas} key={today} today={today} inputs={inputs} space={session.space} />
           </div>
 
           <section className="gauge-grid gauge-grid--metrics" aria-label="人生指标">

@@ -8,7 +8,7 @@ export type AppTabId =
   | "metrics";
 
 const TABS: { id: AppTabId; label: string }[] = [
-  { id: "home", label: "首页" },
+  { id: "home", label: "今日" },
   { id: "navigator", label: "领航" },
   { id: "journey", label: "坐标" },
   { id: "nodes", label: "节点" },

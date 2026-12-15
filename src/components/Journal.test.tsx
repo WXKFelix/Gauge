@@ -19,7 +19,7 @@ it("includes seven local dates across a year boundary", () => {
 });
 
 it("distinguishes a note from a score of zero and preserves the snapshot on edits", () => {
-  const props = { today: date, inputs: { ...inputs, workload: 0 }, name: "林", focusAreas: ["health" as const] };
+  const props = { today: date, inputs: { ...inputs, workload: 0 }, space: "林", focusAreas: ["health" as const] };
   const { rerender } = render(<Journal {...props} />);
   const box = screen.getByPlaceholderText(/恢复/);
   fireEvent.change(box, { target: { value: "散步" } });
@@ -50,7 +50,7 @@ it("does not overwrite a damaged journal", () => {
 });
 
 it("reports failed saves without discarding the draft", () => {
-  render(<Journal today={date} inputs={inputs} name="林" focusAreas={[]} />);
+  render(<Journal today={date} inputs={inputs} space="林" focusAreas={[]} />);
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error(); });
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "散步" } });
   fireEvent.click(screen.getByText("保存今日记录"));

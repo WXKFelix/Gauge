@@ -24,7 +24,7 @@ it("allows a temporary session when storage access throws", () => {
     throw new DOMException("Blocked", "SecurityError");
   });
   expect(loadSession()).toBeNull();
-  saveSession(createSession("旅人"));
+  saveSession(createSession("旅人", "temporary"));
   expect(savePersistedState(loadPersistedState())).toBe(false);
   clearSession();
 });
