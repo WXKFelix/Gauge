@@ -71,7 +71,7 @@ export function Today({ space, onProfile, today, plan, openPlan, openJournal }: 
       return;
     }
     if (selected && !sameGoal && history(selected).length &&
-        !window.confirm("更换目标方向将清除原目标的完成日期，继续吗？")) return;
+        !window.confirm("更换方向后，原行动将归档到回顾中。继续吗？")) return;
     const next: Action = {
       goal, action: text("action") || goals[goal].step, cue: text("cue"),
       actual: Number(text("actual")), target: Number(text("target")),
@@ -121,7 +121,7 @@ export function Today({ space, onProfile, today, plan, openPlan, openJournal }: 
           <button type="button" className="btn-ghost" onClick={() => { setEditing(null); setError(""); }}>取消</button>
           {profile && selected && items.length > 1 && <button type="button" className="btn-ghost"
             onClick={() => {
-              if (window.confirm("移除此目标和它的完成记录？")) {
+              if (window.confirm("从今日移除此目标？过去的完成记录将保留在回顾中。")) {
                 save(replaceActions(profile, items.filter((_, i) => i !== editing)));
               }
             }}>移除目标</button>}

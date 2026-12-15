@@ -1,3 +1,4 @@
+import { validPlanning } from "./planning";
 import { validIntentions } from "./weekly";
 import { blueprintKey, journalKey, stateKey } from "./space";
 import { parseBlueprint, type Blueprint } from "./blueprint";
@@ -15,7 +16,8 @@ export interface Snapshot {
 function validate(data: Snapshot) {
   const { state, journal, blueprint, created } = data;
   const { inputs, journey, navigatorPlan, focusAreas, advisorFeedback } = state;
-  if ((state.intentions !== undefined && !validIntentions(state.intentions)) ||
+  if ((state.planning !== undefined && !validPlanning(state.planning)) ||
+      (state.intentions !== undefined && !validIntentions(state.intentions)) ||
       state.version !== 1 || typeof created !== "string" || !Number.isFinite(Date.parse(created)) ||
       !inputs || !validEntry({ date: "2000-01-01", note: "", inputs }) ||
       typeof journey.mostlyAtBirth !== "boolean" || !Array.isArray(journey.points) ||

@@ -1861,3 +1861,63 @@ body::before {
 .weekly-next { border-top: 1px solid var(--border-strong); margin-top: 1rem; }
 .weekly-next textarea { display: block; width: 100%; margin: .8rem 0; padding: .7rem; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-base); color: white; font: inherit; resize: vertical; }
 .weekly-next button + button { margin-left: .4rem; }
+
+.tool-card {
+  border: 1px solid #28536b;
+  background: linear-gradient(125deg,#0d2639,#0b162b);
+  border-radius: 18px;
+  margin: 0 0 1rem;
+  padding: .75rem 1rem;
+  overflow-wrap: anywhere;
+}
+.tool-card summary { padding: .55rem 0; color: #81e5f4; cursor: pointer; font-weight: 600; }
+.tool-card p, .life-form p { color: #b9c8db; font-size: .88rem; line-height: 1.65; }
+.tool-card button, .life-form button { margin: .25rem .3rem .25rem 0; max-width: 100%; overflow-wrap: anywhere; }
+.tool-card label, .life-form label { display: block; color: #c5d8e7; font-size: .86rem; margin: .7rem 0; }
+.life-form input, .life-form textarea, .life-form select, .tool-card select {
+  display: block;
+  width: 100%;
+  padding: .65rem;
+  margin-top: .35rem;
+  background: #050f1e;
+  border: 1px solid #38536a;
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+  font-size: 1rem;
+}
+.life-form [role=alert] { color: #fda4af; }
+.tool-card input[type=range] { display: block; width: 100%; min-height: 34px; accent-color: var(--accent-cyan); }
+.objective, .decision-result { border-top: 1px solid #2b425d; margin-top: .9rem; padding-top: .9rem; }
+.decision-result table { border-collapse: collapse; width: 100%; font-size: .84rem; table-layout: fixed; }
+.decision-result th, .decision-result td { text-align: right; border-bottom: 1px solid #2b425d; padding: .7rem .15rem; font-variant-numeric: tabular-nums; }
+.decision-result th:first-child { text-align: left; color: #c6d8ea; }
+.decision-result td:last-child { color: #7cf4da; }
+.earth {
+  position: relative;
+  aspect-ratio: 2;
+  width: 100%;
+  background: url('/land.svg') center / 100% 100% no-repeat, #09182b;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px #234761;
+  margin: 1rem 0;
+}
+.earth.pick { cursor: crosshair; }
+.earth button, .earth i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #051527;
+  border-radius: 50%;
+  background: #4ae2ec;
+  color: #071120;
+  padding: 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.earth button[aria-pressed=true], .earth i { background: #fbbf24; z-index: 1; }
+.earth i { width: 12px; height: 12px; pointer-events: none; }
+.journey-pin-label { overflow-wrap: anywhere; }

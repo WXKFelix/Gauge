@@ -10,7 +10,10 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postbuild": "node scripts/offline.mjs",
+    "serve": "node server/index.mjs",
+    "account": "node server/index.mjs create"
   },
   "dependencies": {
     "react": "^18.3.1",

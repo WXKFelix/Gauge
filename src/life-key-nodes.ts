@@ -95,7 +95,7 @@ function bundleForNode(
   options: NodeAdviceOption[]
 ): NodeAdviceBundle {
   return {
-    id: `key-${node.id}-${Date.now()}`,
+    id: `key-${node.id}`,
     triggeredAt: new Date().toISOString(),
     nodeId: node.id,
     nodeLabel: node.label,
@@ -190,7 +190,7 @@ export function buildKeyNodeAdvice(
             steps: [
               "先 1–3 个月短驻或远程试水目标城市（B/C 点）",
               "列出不可妥协项：收入、通勤、关系、医疗",
-              "试驻结束用「多巴胺 + 资产」自评对比 A 点基线",
+              "试驻结束用「体验指数 + 资产」自评对比 A 点基线",
             ],
             effects: { dopamineIndex: "up", assets: "neutral" },
             riskNote: "搬家成本高，试驻仍可能有押金与机会成本。",

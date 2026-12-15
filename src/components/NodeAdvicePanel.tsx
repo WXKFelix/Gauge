@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { NodeAdviceBundle, NodeAdviceOption } from "../life-advice-types";
 import type { AdvisorFeedback } from "../life-journey";
 import { KeyNodeTimeline } from "./KeyNodeTimeline";
@@ -10,7 +11,7 @@ const EFFECT_LABEL: Record<string, string> = {
 
 const METRIC_LABEL: Record<string, string> = {
   workload: "工作量",
-  dopamineIndex: "多巴胺",
+  dopamineIndex: "体验指数",
   assets: "资产",
   wardrobeUtilization: "生活利用",
   outfitSatisfaction: "穿搭满意",
@@ -63,7 +64,7 @@ function AdviceBlock({
             </dl>
             <p className="advisor-risk">{opt.riskNote}</p>
             <div className="advisor-card-actions">
-              {opt.tier === "optimal" && onActivatePlan ? (
+              {onActivatePlan ? (
                 <button
                   type="button"
                   className="btn-primary advisor-activate"
@@ -123,6 +124,7 @@ export function NodeAdvicePanel({
   onActivatePlan,
   age,
 }: NodeAdvicePanelProps) {
+  const [topic, setTopic] = useState("");
   const handleActivate = onActivatePlan
     ? (option: NodeAdviceOption) => {
         if (primary) onActivatePlan(primary, option);
@@ -136,6 +138,14 @@ export function NodeAdvicePanel({
   return (
     <section className="advisor-panel" aria-labelledby="advisor-heading">
       <h2 id="advisor-heading">关键节点 · 最优解</h2>
+      <details className="tool-card">
+        <summary>自主选择 · 关系与身心</summary>
+        {topics.map(item => <button key={item.id} className="btn-ghost" aria-pressed={topic === item.id}
+          onClick={() => setTopic(topic === item.id ? "" : item.id)}>{item.nodeLabel}</button>)}
+        {topics.filter(item => item.id === topic).map(item =>
+          <AdviceBlock key={item.id} bundle={item} onFeedback={onFeedback}
+            onActivatePlan={onActivatePlan ? option => onActivatePlan(item, option) : undefined} />)}
+      </details>
       <KeyNodeTimeline age={age} />
       {!primary ? (
         <p className="advisor-empty" role="status">
@@ -169,3 +179,30 @@ export function NodeAdvicePanel({
     </section>
   );
 }
+
+const topics: NodeAdviceBundle[] = [
+  {
+    id: "relationship", nodeLabel: "重要关系", stageId: "work", triggeredAt: "",
+    reason: "面对相处或生活安排的变化，可以先了解彼此最在意的事。",
+    options: [
+      { id: "relation-talk", title: "约一次不被打断的对话", tier: "optimal",
+        steps: ["先确认对方愿意交谈", "各自说出一件需要和一条边界", "约定一项可撤回的小调整"],
+        riskNote: "如果感到不安全，先暂停对话，联系可信赖的人。", effects: {} },
+      { id: "relation-reflect", title: "先独立梳理", tier: "alternative",
+        steps: ["写下自己的需要", "列出能接受与不能接受的选择"],
+        riskNote: "给自己留出思考时间，不用立刻决定。", effects: {} },
+    ],
+  },
+  {
+    id: "recovery", nodeLabel: "身心负荷", stageId: "work", triggeredAt: "",
+    reason: "如果近期感到疲惫，可先减少一项负担，或准备寻求专业支持。",
+    options: [
+      { id: "recovery-rest", title: "给休息留出空间", tier: "optimal",
+        steps: ["找出一件可推迟的非必要事务", "安排一段休息时间", "回顾精力变化"],
+        riskNote: "持续不适请咨询专业人员。", effects: { workload: "down" } },
+      { id: "recovery-help", title: "寻求支持", tier: "alternative",
+        steps: ["记录困扰和持续时间", "联系合适的专业人员或可信赖的人"],
+        riskNote: "如有紧急危险，请立即联系当地急救服务。", effects: {} },
+    ],
+  },
+];

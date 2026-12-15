@@ -1,3 +1,4 @@
+import { enabled, pull } from "./Sync";
 import { useState } from "react";
 import { limit, restore, seal, snapshot, unseal, type Snapshot } from "../backup";
 import { createSession, saveSession, type UserSession } from "../auth";
@@ -60,6 +61,7 @@ export function ExportBackup({ space, saved }: { space: string; saved: boolean }
 }
 
 export function ImportBackup({ onLogin }: { onLogin: (user: UserSession) => void }) {
+  const [remote, setRemote] = useState(false);
   const [data, setData] = useState<Snapshot>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,7 +72,9 @@ export function ImportBackup({ onLogin }: { onLogin: (user: UserSession) => void
     setBusy(true);
     setMessage("");
     try {
-      if (!data) {
+      if (!data && remote) {
+        setData(await pull(String(form.get("token")).trim(), String(form.get("unlock"))));
+      } else if (!data) {
         const file = form.get("file");
         if (!(file instanceof File) || !file.size || file.size > limit) {
           throw new Error("请选择不超过 32 MB 的备份文件。");
@@ -116,7 +120,10 @@ export function ImportBackup({ onLogin }: { onLogin: (user: UserSession) => void
             setMessage("");
           }}>重选文件</button>
         </> : <>
-          <label>备份文件<input type="file" name="file" accept=".bearing" required /></label>
+          {enabled && <label><input type="checkbox" style={{width:"auto"}} checked={remote}
+            onChange={e => setRemote(e.target.checked)} />从服务器恢复</label>}
+          {remote ? <label>同步密钥<input name="token" type="password" autoComplete="off" required /></label> :
+            <label>备份文件<input type="file" name="file" accept=".bearing" required /></label>}
           <label>解锁备份口令<input type="password" name="unlock" autoComplete="off" required /></label>
           <button className="btn-primary">验证并预览</button>
         </>}

@@ -101,7 +101,7 @@ function bundleBase(
   options: NodeAdviceOption[]
 ): NodeAdviceBundle {
   return {
-    id: `${ruleId}-${Date.now()}`,
+    id: ruleId,
     triggeredAt: nowIso(),
     reason,
     stageId,
@@ -119,7 +119,7 @@ export const ADVISOR_RULES: AdvisorRule[] = [
       bundleBase(
         "high-workload-low-dopamine",
         snapshot.currentStage.id,
-        "工作量偏高且多巴胺 proxy 偏低，结构可能失衡。",
+        "工作量偏高且体验指数 偏低，结构可能失衡。",
         [
           {
             id: "boundary",

@@ -49,7 +49,7 @@ export function Weekly({ items, entries, today, intentions, onChange, saved }: P
             <meter aria-label={goals[row.goal].title + "行动天数"} min="0" max="7" value={row.count} />
             <b>{row.count} 天</b>
           </div>)}
-        <p>仅统计当前蓝图中的目标，同一天完成多项只计一天。</p>
+        <p>包含归档行动。相同方向每天计一次，多项行动按日期去重统计天数。</p>
       </>}
       {report.ratings.length > 0 && <>
         <h3>生活自评 · 10 分制</h3>

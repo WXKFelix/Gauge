@@ -1,6 +1,12 @@
+import { Sync } from "./components/Sync";
+import { DataTools } from "./components/DataTools";
+import { Review } from "./components/Review";
+import { Decisions } from "./components/Decisions";
+import { Quarter, WeightEditor } from "./components/Quarter";
+import { emptyPlanning, standard, type Weights } from "./planning";
 import { DailySummary } from "./components/Dimensions";
 import { Weekly } from "./components/Weekly";
-import { actions, type Blueprint } from "./blueprint";
+import { reportActions, type Blueprint } from "./blueprint";
 import { monday } from "./weekly";
 import { ExportBackup } from "./components/Backup";
 import { Journal } from "./components/Journal";
@@ -48,6 +54,7 @@ export interface MainAppProps {
 export function MainApp({ session, onLogout }: MainAppProps) {
   const [tab, setTab] = useState<AppTabId>("home");
   const key = stateKey(session.space);
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [initial] = useState(() => loadPersistedState(key));
   const [inputs, setInputs] = useState(initial.inputs);
   const [journey, setJourney] = useState(initial.journey);
@@ -69,6 +76,12 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     [snapshot, journey]
   );
 
+  const [planning, setPlanning] = useState(initial.planning ?? emptyPlanning);
+  const weights = inputs.weights ?? standard;
+  function apply(weights: Weights) {
+    setInputs(old => ({ ...old, weights }));
+    setFeedbackToast("已更新意义分权重");
+  }
   const [intentions, setIntentions] = useState(initial.intentions ?? {});
   const [saved, setSaved] = useState(true);
   useEffect(() => {
@@ -80,15 +93,15 @@ export function MainApp({ session, onLogout }: MainAppProps) {
       focusAreas,
       navigatorPlan,
       intentions,
+      planning,
     }, key));
-  }, [key, intentions, inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
+  }, [key, planning, intentions, inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
 
   const activateNavigatorPlan = (
     bundle: NodeAdviceBundle,
     option: NodeAdviceOption
   ) => {
-    if (navigatorPlan?.sourceBundleId === bundle.id &&
-        navigatorPlan.sourceOptionId === option.id) {
+    if (navigatorPlan?.sourceOptionId === option.id) {
       setTab("navigator");
       return;
     }
@@ -141,7 +154,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     },
     {
       key: "dopamine",
-      label: "多巴胺指数",
+      label: "体验指数",
       value: snapshot.dopamineIndex,
       min: 0,
       max: 100,
@@ -149,7 +162,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
       warn: snapshot.dopamineIndex < 40,
     },
     {
-      key: "wardrobe",
+      key: "wardrobeUtilization",
       label: "生活利用率",
       value: snapshot.wardrobeUtilization,
       min: 0,
@@ -158,7 +171,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
       warn: false,
     },
     {
-      key: "outfit",
+      key: "outfitSatisfaction",
       label: "穿搭满意度",
       value: snapshot.outfitSatisfaction,
       min: 0,
@@ -177,6 +190,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     },
   ] as const;
 
+  const hidden = planning.hidden ?? [];
   const quickMetrics = [
     {
       key: "assets",
@@ -193,7 +207,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     },
     {
       key: "dopamine",
-      label: "多巴胺",
+      label: "体验指数",
       value: snapshot.dopamineIndex,
       unit: "分",
       warn: snapshot.dopamineIndex < 40,
@@ -240,24 +254,25 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           <Today onProfile={setProfile} space={session.space} today={today} plan={navigatorPlan}
             openPlan={() => setTab("navigator")} openJournal={openJournal} />
           {profile !== undefined && <Weekly key={monday(today)} today={today}
-            entries={entries} items={profile ? actions(profile) : []} saved={saved}
+            entries={entries} items={profile ? reportActions(profile) : []} saved={saved}
             intentions={intentions} onChange={setIntentions} />}
           <DailySummary ratings={entries?.find(e => e.date === today)?.ratings} open={() => {
             setTab("metrics");
             requestAnimationFrame(() => document.getElementById("dimensions")?.scrollIntoView());
           }} />
+          {entries && <Review entries={entries} items={profile ? reportActions(profile) : []} today={today} />}
           <FocusPicker selected={focusAreas} onChange={setFocusAreas} />
           <details className="today-more">
             <summary>仪表与节点建议</summary>
             <p>初始年龄和分数是示例。请在「指标」按实际情况调整，分数仅供自我观察。</p>
-          <HeroMeaningCard
+          {!hidden.includes("meaning") && <HeroMeaningCard
             meaningScore={snapshot.meaningScore}
             stageLabel={snapshot.currentStage.label}
             stageProgress={snapshot.stageProgress}
             age={snapshot.age}
             gaugeSize={heroGaugeSize}
-          />
-          <QuickMetricRow items={quickMetrics} />
+          />}
+          <QuickMetricRow items={quickMetrics.filter(item => !hidden.includes(item.key))} />
           <HomeNodeTeaser
             bundle={nodeAdvice.primary}
             navigatorProgress={
@@ -268,6 +283,8 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           />
           </details>
           <ExportBackup space={session.space} saved={saved} />
+          {saved && <Sync space={session.space} />}
+          <DataTools space={session.space} logout={onLogout} />
         </div>
 
         <div
@@ -277,6 +294,8 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           hidden={tab !== "navigator"}
           className="tab-panel"
         >
+          <Quarter today={today} quarters={planning.quarters} weights={weights} apply={apply}
+            update={quarters => setPlanning({ ...planning, quarters })} />
           <GoalNavigatorPanel
             plan={navigatorPlan}
             onPlanChange={setNavigatorPlan}
@@ -301,6 +320,8 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           hidden={tab !== "nodes"}
           className="tab-panel"
         >
+          <Decisions today={today} list={planning.decisions}
+            update={decisions => setPlanning({ ...planning, decisions })} />
           <NodeAdvicePanel
             age={snapshot.age}
             primary={nodeAdvice.primary}
@@ -329,8 +350,18 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           <section className="concept-panel" aria-labelledby="concept-heading">
             <h2 id="concept-heading">阶段与指标</h2>
             <p>
-              下面每个数字都应对你有用。公式：多巴胺 ∝ <strong>资产 − 工作量</strong>；意义分由多巴胺指数（50%）、生活利用率和穿搭满意度（各 25%）组成，仅供自我观察。
+              意义分按体验指数、生活利用率和穿搭满意度加权计算，当前比例为 {weights.join(" ∶ ")}，仅供自我观察。
             </p>
+            <details className="tool-card">
+              <summary>选择显示的仪表</summary>
+              <p>隐藏仪表不改变计算或历史记录。</p>
+              {gauges.map(item => <label key={item.key}>
+                <input type="checkbox" checked={!hidden.includes(item.key)} onChange={e =>
+                  setPlanning({ ...planning, hidden: e.target.checked ?
+                    hidden.filter(key => key !== item.key) : [...hidden, item.key] })} /> {item.label}
+              </label>)}
+            </details>
+            <WeightEditor value={weights} change={apply} />
             <dl className="stage-meta">
               <div>
                 <dt>当前阶段</dt>
@@ -343,6 +374,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
                     <span className="sr-only">年龄</span>
                     <input
                       type="number"
+                      aria-label="年龄"
                       min={0}
                       max={100}
                       inputMode="numeric"
@@ -371,7 +403,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           </div>
 
           <section className="gauge-grid gauge-grid--metrics" aria-label="人生指标">
-            {gauges.map((m) => (
+            {gauges.filter(m => !hidden.includes(m.key)).map((m) => (
               <div key={m.key} className="gauge-card-wrap">
                 <Gauge
                   label={m.label}

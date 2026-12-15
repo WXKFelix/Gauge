@@ -1,3 +1,4 @@
+import { standard, type Weights } from "./planning";
 /** Life stages used in the quantified-life model. */
 export type LifeStageId =
   | "birth"
@@ -5,7 +6,7 @@ export type LifeStageId =
   | "intern"
   | "work"
   | "retire"
-  | "death";
+  | "later";
 
 export interface LifeStage {
   id: LifeStageId;
@@ -21,10 +22,11 @@ export const LIFE_STAGES: LifeStage[] = [
   { id: "intern", label: "实习", ageStart: 22, ageEnd: 24 },
   { id: "work", label: "工作", ageStart: 24, ageEnd: 60 },
   { id: "retire", label: "退休", ageStart: 60, ageEnd: 80 },
-  { id: "death", label: "死亡", ageStart: 80, ageEnd: 100 },
+  { id: "later", label: "高龄生活", ageStart: 80, ageEnd: 100 },
 ];
 
 export interface QuantifiedLifeInputs {
+  weights?: Weights;
   /** Asset index 0–100 (wealth, skills, social capital). */
   assets: number;
   /** Workload / effort index 0–100. */
@@ -77,13 +79,10 @@ export function computeStageProgress(age: number, stage: LifeStage): number {
 export function computeMeaningScore(
   dopamineIndex: number,
   wardrobeUtilization: number,
-  outfitSatisfaction: number
+  outfitSatisfaction: number,
+  [a,b,c]: Weights = standard
 ): number {
-  return (
-    dopamineIndex * 0.5 +
-    wardrobeUtilization * 0.25 +
-    outfitSatisfaction * 0.25
-  );
+  return (dopamineIndex * a + wardrobeUtilization * b + outfitSatisfaction * c) / (a+b+c);
 }
 
 export function buildQuantifiedLifeSnapshot(
@@ -95,7 +94,8 @@ export function buildQuantifiedLifeSnapshot(
   const meaningScore = computeMeaningScore(
     dopamineIndex,
     inputs.wardrobeUtilization,
-    inputs.outfitSatisfaction
+    inputs.outfitSatisfaction,
+    inputs.weights
   );
   return {
     ...inputs,

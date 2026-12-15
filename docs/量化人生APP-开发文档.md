@@ -303,13 +303,14 @@ Cloud Agent：见 `.cursor/environment.json`（`npm ci` + `npm run dev`）。
 
 ### Phase 2（v1）
 
-- [ ] 意义分权重 UI  
-- [ ] 地图底图或 MapLibre 暗色样式  
-- [ ] 导出 JSON  
+- [x] 意义分权重 UI
+- [x] 地图底图或 MapLibre 暗色样式
+- [x] 导出 JSON
 
 ### Phase 3（v2）
 
-- [ ] 账号与同步 API  
+- [x] 自托管密钥账号与手动加密快照 API，见[验收记录](./验收记录.md)
+- [ ] 多设备自动合并、第三方授权与正式部署
 
 ---
 

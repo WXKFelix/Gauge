@@ -29,15 +29,30 @@ export interface Blueprint extends Action {
   role: string;
   vision: string;
   extra?: Action[];
+  archived?: Action[];
   fixed?: Fixed;
 }
 
-export function actions({ city, role, vision, extra, fixed, ...primary }: Blueprint): Action[] {
+export function actions({ city, role, vision, extra, archived, fixed, ...primary }: Blueprint): Action[] {
   return [primary, ...(extra ?? [])];
 }
 
 export function replaceActions(profile: Blueprint, [first, ...extra]: Action[]): Blueprint {
-  return { city: profile.city, role: profile.role, vision: profile.vision, fixed: profile.fixed, ...first, extra };
+  const kept = new Set([first, ...extra].map(item => item.goal));
+  const removed = actions(profile).filter(item => !kept.has(item.goal) && history(item).length);
+  return { city: profile.city, role: profile.role, vision: profile.vision, fixed: profile.fixed,
+    archived: [...(profile.archived ?? []), ...removed], ...first, extra };
+}
+
+// Preserve dates after retiring an action. Count a direction once per date.
+export function reportActions(profile: Blueprint) {
+  const byGoal = new Map<Goal, Action>();
+  for (const item of [...(profile.archived ?? []), ...actions(profile)]) {
+    const previous = byGoal.get(item.goal);
+    const days = [...new Set([...(previous ? history(previous) : []), ...history(item)])];
+    byGoal.set(item.goal, { ...item, days });
+  }
+  return Array.from(byGoal.values());
 }
 
 export function gap(plan: Action) {
@@ -94,6 +109,7 @@ function validAction(item: Action) {
 export function parseBlueprint(raw: string): Blueprint {
   const data: Blueprint = JSON.parse(raw);
   if (!data || ![data.city, data.role, data.vision].every(v => typeof v === "string") ||
+      (data.archived !== undefined && (!Array.isArray(data.archived) || !data.archived.every(validAction))) ||
       !validAction(data) || (data.extra !== undefined && (!Array.isArray(data.extra) ||
       !data.extra.every(validAction))) ||
       new Set(actions(data).map(a => a.goal)).size !== actions(data).length ||

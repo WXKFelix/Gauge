@@ -1,3 +1,4 @@
+import { PlaceEditor, placeStyle } from "./PlaceEditor";
 import { useMemo, useState } from "react";
 import {
   addVisitedPoint,
@@ -34,7 +35,10 @@ export function JourneyStrip({ journey, onJourneyChange }: JourneyStripProps) {
   const selected = ordered.find((p) => p.id === selectedId) ?? null;
 
   const handleAdd = () => {
-    onJourneyChange(addVisitedPoint(journey, draftLabel));
+    if (!draftLabel.trim()) return;
+    const next = addVisitedPoint(journey, draftLabel);
+    onJourneyChange(next);
+    setSelectedId(next.points[next.points.length - 1].id);
     setDraftLabel("");
   };
 
@@ -42,10 +46,6 @@ export function JourneyStrip({ journey, onJourneyChange }: JourneyStripProps) {
     onJourneyChange({
       ...journey,
       mostlyAtBirth: !journey.mostlyAtBirth,
-      points:
-        !journey.mostlyAtBirth && journey.points.length > 1
-          ? [journey.points.find((p) => p.kind === "birth") ?? journey.points[0]!]
-          : journey.points,
     });
   };
 
@@ -66,6 +66,13 @@ export function JourneyStrip({ journey, onJourneyChange }: JourneyStripProps) {
         </div>
       ) : null}
 
+      <div className="earth" aria-label="人生地图">
+        {ordered.map((p, i) => p.lat != null && p.lng != null &&
+          <button type="button" key={p.id} aria-label={"定位 " + p.label}
+            aria-pressed={p.id === selectedId} style={placeStyle(p.lat, p.lng)}
+            onClick={() => setSelectedId(p.id)}>{i + 1}</button>)}
+      </div>
+      <p className="journey-lede">选择下方地点编辑回忆和年份。设置位置后，编号会出现在地图上。</p>
       <div
         className="journey-strip journey-strip--scroll"
         role="list"
@@ -92,10 +99,10 @@ export function JourneyStrip({ journey, onJourneyChange }: JourneyStripProps) {
               aria-pressed={selectedId === point.id}
             >
               <span className="journey-pin-dot" aria-hidden />
-              <span className="journey-pin-label">{point.label}</span>
+              <span className="journey-pin-label"><span aria-hidden>{index + 1} · </span><span>{point.label}</span></span>
               <span className="journey-pin-meta">
                 {pointKindLabel(point.kind)}
-                {point.yearStart ? ` · ${point.yearStart}` : ""}
+                {point.yearStart ? ` · ${point.yearStart}` : ""}{point.yearEnd ? ` 至 ${point.yearEnd}` : ""}
               </span>
             </button>
           </div>
@@ -107,14 +114,14 @@ export function JourneyStrip({ journey, onJourneyChange }: JourneyStripProps) {
           <span className="sr-only">新坐标名称</span>
           <input
             type="text"
-            placeholder="添加 B/D 点名称…"
+            maxLength={100} placeholder="添加 B/D 点名称…"
             value={draftLabel}
             onChange={(e) => setDraftLabel(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") handleAdd();
             }}
           />
-          <button type="button" className="btn-secondary" onClick={handleAdd}>
+          <button type="button" className="btn-secondary" disabled={!draftLabel.trim()} onClick={handleAdd}>
             添加坐标
           </button>
         </label>
@@ -129,15 +136,15 @@ export function JourneyStrip({ journey, onJourneyChange }: JourneyStripProps) {
       </div>
 
       {selected ? (
-        <aside className="journey-detail" aria-label="坐标详情">
-          <h3>{selected.label}</h3>
-          <p>{selected.memorySnippet ?? "暂无回忆摘要，可在后续版本编辑。"}</p>
-          {selected.lat != null && selected.lng != null ? (
-            <p className="journey-detail-coords">
-              坐标 {selected.lat.toFixed(2)}, {selected.lng.toFixed(2)}
-            </p>
-          ) : null}
-        </aside>
+        <PlaceEditor point={selected} key={selected.id} close={() => setSelectedId(null)}
+          save={updated => {
+            onJourneyChange({ ...journey, points: journey.points.map(p => p.id === updated.id ? updated : p) });
+            setSelectedId(null);
+          }}
+          remove={() => {
+            onJourneyChange({ ...journey, points: journey.points.filter(p => p.id !== selected.id) });
+            setSelectedId(null);
+          }} />
       ) : null}
     </section>
   );

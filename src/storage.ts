@@ -1,3 +1,4 @@
+import { validPlanning, validWeights, type Planning } from "./planning";
 import { validIntentions, type Intentions } from "./weekly";
 import { DEFAULT_QUANTIFIED_LIFE, type QuantifiedLifeInputs } from "./quantified-life";
 import {
@@ -20,6 +21,7 @@ export interface PersistedAppState {
   advisorFeedback: AdvisorFeedback[];
   focusAreas: FocusAreaId[];
   navigatorPlan: NavigatorPlan | null;
+  planning?: Planning;
   intentions?: Intentions;
 }
 
@@ -78,6 +80,7 @@ export function parsePersistedState(raw: string | null): PersistedAppState {
     const inputs = isRecord(data.inputs)
       ? { ...base.inputs, ...data.inputs }
       : base.inputs;
+    if (!validWeights(inputs.weights)) delete inputs.weights;
     const journey = isRecord(data.journey) && Array.isArray(data.journey.points)
       ? {
           mostlyAtBirth: Boolean(data.journey.mostlyAtBirth),
@@ -98,6 +101,7 @@ export function parsePersistedState(raw: string | null): PersistedAppState {
       advisorFeedback,
       focusAreas,
       navigatorPlan,
+      planning: validPlanning(data.planning) ? data.planning : undefined,
       intentions: validIntentions(data.intentions) ? data.intentions : {},
     };
   } catch {

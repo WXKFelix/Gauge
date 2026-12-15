@@ -1,3 +1,4 @@
+import { validWeights } from "./planning";
 import { validRatings, type Ratings } from "./dimensions";
 import type { QuantifiedLifeInputs } from "./quantified-life";
 
@@ -26,6 +27,7 @@ export function validEntry(entry: Entry | null): entry is Entry {
       localDate(new Date(entry.date + "T12:00:00")) !== entry.date) return false;
   if (entry.ratings !== undefined && !validRatings(entry.ratings)) return false;
   if (!entry.inputs) return !!entry.note.trim() || !!entry.ratings;
+  if (entry.inputs.weights !== undefined && !validWeights(entry.inputs.weights)) return false;
   const { age, assets, workload, wardrobeUtilization, outfitSatisfaction } = entry.inputs;
   return [age, assets, workload, wardrobeUtilization, outfitSatisfaction]
     .every(n => Number.isFinite(n) && n >= 0 && n <= 100);
