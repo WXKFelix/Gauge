@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LoginPage } from "./LoginPage";
 
@@ -11,7 +11,7 @@ describe("LoginPage", () => {
       target: { value: "小明" },
     });
     fireEvent.click(screen.getByRole("button", { name: "进入 BEARING" }));
-    vi.advanceTimersByTime(600);
+    act(() => vi.advanceTimersByTime(600));
     expect(onLogin).toHaveBeenCalled();
     vi.useRealTimers();
   });

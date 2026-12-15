@@ -1,3 +1,5 @@
+import { parsePersistedState } from "./storage";
+import { groupTasks } from "./goal-navigator";
 import { describe, expect, it } from "vitest";
 import {
   confidenceLabel,
@@ -31,4 +33,39 @@ describe("goal-navigator", () => {
     expect(planProgressPercent(plan)).toBe(33);
     expect(confidenceLabel(33)).toBe("待加强");
   });
+});
+
+describe("local calendar", () => {
+  const plan = createPlanFromOption("b", undefined, sampleOption);
+  plan.tasks[0].completed = true;
+  plan.tasks[0].completedAt = new Date(2026, 0, 4, 20).toISOString();
+
+  it("keeps today's completed focus until midnight", () => {
+    const groups = groupTasks(plan, new Date(2026, 0, 4, 23));
+    expect(groups.today).toEqual([plan.tasks[0]]);
+    expect(groups.weeklyCount).toBe(1);
+  });
+
+  it("advances on Monday without resetting progress", () => {
+    const groups = groupTasks(plan, new Date(2026, 0, 5));
+    expect(groups.weeklyCount).toBe(0);
+    expect(groups.history).toEqual([plan.tasks[0]]);
+    expect(groups.today).toEqual([plan.tasks[1]]);
+    expect(groups.week).toEqual([plan.tasks[2]]);
+    expect(planProgressPercent(plan)).toBe(33);
+  });
+
+  it("retains valid progress after reload", () => {
+    expect(parsePersistedState(JSON.stringify({ version: 1, navigatorPlan: plan })).navigatorPlan).toEqual(plan);
+  });
+
+  it.each([[null], [plan.tasks[0], plan.tasks[0]], [{...plan.tasks[0], label: {}}]])(
+    "isolates invalid task data %#", (...tasks) => {
+      const state = parsePersistedState(JSON.stringify({
+        version: 1, inputs: { age: 42 }, navigatorPlan: { ...plan, tasks },
+      }));
+      expect(state.navigatorPlan).toBeNull();
+      expect(state.inputs.age).toBe(42);
+    }
+  );
 });

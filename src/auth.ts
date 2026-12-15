@@ -6,7 +6,6 @@ export interface UserSession {
 }
 
 export function loadSession(): UserSession | null {
-  if (typeof localStorage === "undefined") return null;
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
@@ -19,13 +18,19 @@ export function loadSession(): UserSession | null {
 }
 
 export function saveSession(session: UserSession): void {
-  if (typeof localStorage === "undefined") return;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // The in-memory session still works when browser storage is blocked.
+  }
 }
 
 export function clearSession(): void {
-  if (typeof localStorage === "undefined") return;
-  localStorage.removeItem(SESSION_KEY);
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // The in-memory session still works when browser storage is blocked.
+  }
 }
 
 export function createSession(displayName: string): UserSession {

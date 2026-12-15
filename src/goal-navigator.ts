@@ -72,9 +72,25 @@ export function toggleNavigatorTask(
   };
 }
 
-export function tasksForHorizon(
-  plan: NavigatorPlan,
-  horizon: NavigatorHorizon
-): NavigatorTask[] {
-  return plan.tasks.filter((t) => t.horizon === horizon);
+// Keep the day's focus stable after checking it off. Advance at local midnight.
+export function groupTasks(plan: NavigatorPlan, now: Date) {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+
+  const focus = plan.tasks.find(task =>
+    !task.completed || (task.completedAt && Date.parse(task.completedAt) >= today.getTime())
+  );
+  const remaining = plan.tasks.filter(task => task !== focus);
+  return {
+    today: focus ? [focus] : [],
+    week: remaining.filter(task => !task.completed),
+    history: remaining.filter(task => task.completed),
+    weeklyCount: plan.tasks.filter(task =>
+      task.completed && task.completedAt &&
+      Date.parse(task.completedAt) >= monday.getTime() &&
+      Date.parse(task.completedAt) <= now.getTime()
+    ).length,
+  };
 }

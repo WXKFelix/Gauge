@@ -39,6 +39,32 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }
 
+function nonempty(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function validTime(value: unknown) {
+  return nonempty(value) && Number.isFinite(Date.parse(value));
+}
+
+function isPlan(plan: unknown): plan is NavigatorPlan {
+  if (!isRecord(plan) || !nonempty(plan.sourceBundleId) ||
+      !nonempty(plan.sourceOptionId) || !nonempty(plan.title) ||
+      !validTime(plan.activatedAt) ||
+      (plan.nodeLabel !== undefined && typeof plan.nodeLabel !== "string") ||
+      !Array.isArray(plan.tasks) || !plan.tasks.length) return false;
+
+  const ids = new Set<string>();
+  for (const task of plan.tasks) {
+    if (!isRecord(task) || !nonempty(task.id) || ids.has(task.id) ||
+        !nonempty(task.label) || typeof task.completed !== "boolean" ||
+        (task.horizon !== "today" && task.horizon !== "week") ||
+        (task.completedAt !== undefined && !validTime(task.completedAt))) return false;
+    ids.add(task.id);
+  }
+  return true;
+}
+
 export function parsePersistedState(raw: string | null): PersistedAppState {
   if (!raw) return defaultPersistedState();
   try {
@@ -62,13 +88,7 @@ export function parsePersistedState(raw: string | null): PersistedAppState {
     const focusAreas = Array.isArray(data.focusAreas)
       ? (data.focusAreas as FocusAreaId[])
       : base.focusAreas;
-    const navigatorPlan =
-      data.navigatorPlan === null || data.navigatorPlan === undefined
-        ? null
-        : isRecord(data.navigatorPlan) &&
-            Array.isArray(data.navigatorPlan.tasks)
-          ? (data.navigatorPlan as unknown as NavigatorPlan)
-          : null;
+    const navigatorPlan = isPlan(data.navigatorPlan) ? data.navigatorPlan : null;
     return {
       version: 1,
       inputs,
@@ -83,11 +103,18 @@ export function parsePersistedState(raw: string | null): PersistedAppState {
 }
 
 export function loadPersistedState(): PersistedAppState {
-  if (typeof localStorage === "undefined") return defaultPersistedState();
-  return parsePersistedState(localStorage.getItem(STORAGE_KEY));
+  try {
+    return parsePersistedState(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return defaultPersistedState();
+  }
 }
 
-export function savePersistedState(state: PersistedAppState): void {
-  if (typeof localStorage === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+export function savePersistedState(state: PersistedAppState): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }

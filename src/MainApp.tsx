@@ -1,3 +1,4 @@
+import { useLocalDay } from "./useLocalDay";
 import { useEffect, useMemo, useState } from "react";
 import type { UserSession } from "./auth";
 import { AppTabBar, type AppTabId } from "./components/AppTabBar";
@@ -29,7 +30,7 @@ import {
 import {
   createPlanFromOption,
   planProgressPercent,
-  tasksForHorizon,
+  groupTasks,
   type NavigatorPlan,
 } from "./goal-navigator";
 import type { NodeAdviceBundle, NodeAdviceOption } from "./life-advice-types";
@@ -90,30 +91,38 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     [snapshot, journey]
   );
 
+  const [saved, setSaved] = useState(true);
   useEffect(() => {
-    savePersistedState({
+    setSaved(savePersistedState({
       version: 1,
       inputs,
       journey,
       advisorFeedback,
       focusAreas,
       navigatorPlan,
-    });
+    }));
   }, [inputs, journey, advisorFeedback, focusAreas, navigatorPlan]);
 
   const activateNavigatorPlan = (
     bundle: NodeAdviceBundle,
     option: NodeAdviceOption
   ) => {
+    if (navigatorPlan?.sourceBundleId === bundle.id &&
+        navigatorPlan.sourceOptionId === option.id) {
+      setTab("navigator");
+      return;
+    }
+    if (navigatorPlan && !window.confirm("替换当前领航计划？原计划的进度将被清除。")) return;
     const plan = createPlanFromOption(bundle.id, bundle.nodeLabel, option);
     setNavigatorPlan(plan);
     setTab("navigator");
     setFeedbackToast("已纳入领航 · 今日焦点已就绪");
   };
 
+  useLocalDay();
   const navigatorPendingToday =
     navigatorPlan != null &&
-    tasksForHorizon(navigatorPlan, "today").some((t) => !t.completed);
+    groupTasks(navigatorPlan, new Date()).today.some((t) => !t.completed);
 
   useEffect(() => {
     if (!live) return;
@@ -245,6 +254,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
       </header>
 
       <main className="app-main">
+        {!saved && <p role="alert">无法保存到此设备。刷新前请检查浏览器存储权限或可用空间。</p>}
         <div
           id="panel-home"
           role="tabpanel"
