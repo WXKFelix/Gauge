@@ -30,7 +30,7 @@ it("distinguishes a note from a score of zero and preserves the snapshot on edit
   rerender(<Journal {...props} inputs={inputs} />);
   fireEvent.change(box, { target: { value: "公园散步" } });
   fireEvent.click(screen.getByText("更新今日记录"));
-  expect(screen.getByText("0")).toBeInTheDocument();
+  expect(screen.getByText("0", { selector: ".journal-chart span" })).toBeInTheDocument();
   expect(screen.getByText("全部记录 · 1 天")).toBeInTheDocument();
 });
 
@@ -56,4 +56,20 @@ it("reports failed saves without discarding the draft", () => {
   fireEvent.click(screen.getByText("保存今日记录"));
   expect(screen.getByRole("status")).toHaveTextContent("保存失败");
   expect(screen.getByRole("textbox")).toHaveValue("散步");
+});
+
+it("carries forward weights without copying scores or rewriting past entries", () => {
+  const key = "bearing:journal:林";
+  const past = { date: "2026-01-01", note: "", ratings: { body: { score: 4, weight: 3 } } };
+  writeEntry(key, past.date, past);
+  render(<Journal today={date} inputs={inputs} space="林" focusAreas={[]} />);
+  expect(screen.getByText("保存今日记录")).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "0" }));
+  expect(screen.getByLabelText("身体健康权重")).toHaveValue("3");
+  fireEvent.change(screen.getByLabelText("身体健康权重"), { target: { value: "2" } });
+  fireEvent.click(screen.getByText("保存今日记录"));
+  expect(readEntries(key)).toEqual([
+    { date, note: "", ratings: { body: { score: 0, weight: 2 } } }, past
+  ]);
+  expect(screen.getByText(/身体健康从 4 到 0/)).toBeInTheDocument();
 });

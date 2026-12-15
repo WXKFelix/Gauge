@@ -1,3 +1,5 @@
+import { DailySummary } from "./components/Dimensions";
+import type { Ratings } from "./dimensions";
 import { ExportBackup } from "./components/Backup";
 import { Journal } from "./components/Journal";
 import { localDate } from "./journal";
@@ -98,6 +100,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     navigatorPlan != null &&
     groupTasks(navigatorPlan, new Date()).today.some((t) => !t.completed);
 
+  const [dailyRatings, setDailyRatings] = useState<Ratings>();
   const today = localDate(new Date());
   function openJournal() {
     setTab("metrics");
@@ -231,6 +234,10 @@ export function MainApp({ session, onLogout }: MainAppProps) {
         >
           <Today space={session.space} today={today} plan={navigatorPlan}
             openPlan={() => setTab("navigator")} openJournal={openJournal} />
+          <DailySummary ratings={dailyRatings} open={() => {
+            setTab("metrics");
+            requestAnimationFrame(() => document.getElementById("dimensions")?.scrollIntoView());
+          }} />
           <FocusPicker selected={focusAreas} onChange={setFocusAreas} />
           <details className="today-more">
             <summary>仪表与节点建议</summary>
@@ -352,7 +359,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
 
           <div id="daily-review">
             <MetricSliders inputs={inputs} onChange={setInputs} />
-            <Journal focusAreas={focusAreas} key={today} today={today} inputs={inputs} space={session.space} />
+            <Journal onRatings={setDailyRatings} focusAreas={focusAreas} key={today} today={today} inputs={inputs} space={session.space} />
           </div>
 
           <section className="gauge-grid gauge-grid--metrics" aria-label="人生指标">

@@ -1,8 +1,10 @@
+import { validRatings, type Ratings } from "./dimensions";
 import type { QuantifiedLifeInputs } from "./quantified-life";
 
 export interface Entry {
   date: string;
   note: string;
+  ratings?: Ratings;
   inputs?: QuantifiedLifeInputs;
 }
 
@@ -22,7 +24,8 @@ export function lastWeek(today: string) {
 export function validEntry(entry: Entry | null): entry is Entry {
   if (!entry || typeof entry.note !== "string" || typeof entry.date !== "string" ||
       localDate(new Date(entry.date + "T12:00:00")) !== entry.date) return false;
-  if (!entry.inputs) return !!entry.note.trim();
+  if (entry.ratings !== undefined && !validRatings(entry.ratings)) return false;
+  if (!entry.inputs) return !!entry.note.trim() || !!entry.ratings;
   const { age, assets, workload, wardrobeUtilization, outfitSatisfaction } = entry.inputs;
   return [age, assets, workload, wardrobeUtilization, outfitSatisfaction]
     .every(n => Number.isFinite(n) && n >= 0 && n <= 100);
