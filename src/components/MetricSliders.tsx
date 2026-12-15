@@ -21,9 +21,9 @@ export interface MetricSlidersProps {
 export function MetricSliders({ inputs, onChange }: MetricSlidersProps) {
   return (
     <section className="metric-sliders" aria-labelledby="sliders-heading">
-      <h2 id="sliders-heading">调节自评（即时刷新最优解）</h2>
+      <h2 id="sliders-heading">今天的自评</h2>
       <p className="metric-sliders-lede">
-        拖动滑块模拟不同人生状态，节点 Tab 会同步更新推荐方案。
+        滑块会更新仪表和节点建议。勾选下方自评并保存后才会计入回顾。
       </p>
       <ul className="metric-sliders-list">
         {FIELDS.map(({ key, label }) => (

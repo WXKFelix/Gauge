@@ -2,9 +2,8 @@
 
 ## Git 分支命名（当前约定）
 
-- **模块 2（目标领航）开发**：`cursor/bearing-module2-a002`
-- **改版前 UI 快照（可回退）**：`cursor/bearing-ui-baseline-a002`（与登录极简、BEARING 品牌一致）
-- **上一阶段综合开发**：`cursor/quantified-life-dev`
+- 后续开发、提交和推送统一使用 `cursor/quantified-life-dev`。除非用户另有指示，保持 `main` 不变。
+- `cursor/bearing-ui-baseline-a002` 是历史 UI 快照。
 
 ## 本地启动
 

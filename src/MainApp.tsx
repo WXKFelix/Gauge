@@ -1,3 +1,5 @@
+import { Journal } from "./components/Journal";
+import { localDate } from "./journal";
 import { useLocalDay } from "./useLocalDay";
 import { useEffect, useMemo, useState } from "react";
 import type { UserSession } from "./auth";
@@ -15,29 +17,21 @@ import { NodeAdvicePanel } from "./components/NodeAdvicePanel";
 import { QuickMetricRow } from "./components/QuickMetricRow";
 import { useGaugeSize } from "./hooks/useGaugeSize";
 import { METRIC_HELP } from "./metric-copy";
-import type { FocusAreaId } from "./user-focus";
 import {
-  DEFAULT_JOURNEY,
   resolveAllNodeAdvice,
-  type LifeJourneyState,
 } from "./life-journey";
 import {
-  DEFAULT_QUANTIFIED_LIFE,
   buildQuantifiedLifeSnapshot,
-  driftMetric,
-  type QuantifiedLifeInputs,
 } from "./quantified-life";
 import {
   createPlanFromOption,
   planProgressPercent,
   groupTasks,
-  type NavigatorPlan,
 } from "./goal-navigator";
 import type { NodeAdviceBundle, NodeAdviceOption } from "./life-advice-types";
 import {
   loadPersistedState,
   savePersistedState,
-  type PersistedAppState,
 } from "./storage";
 
 export interface MainAppProps {
@@ -47,36 +41,13 @@ export interface MainAppProps {
 
 export function MainApp({ session, onLogout }: MainAppProps) {
   const [tab, setTab] = useState<AppTabId>("home");
-  const [inputs, setInputs] = useState<QuantifiedLifeInputs>(() =>
-    typeof window !== "undefined"
-      ? loadPersistedState().inputs
-      : DEFAULT_QUANTIFIED_LIFE
-  );
-  const [journey, setJourney] = useState<LifeJourneyState>(() =>
-    typeof window !== "undefined"
-      ? loadPersistedState().journey
-      : {
-          mostlyAtBirth: DEFAULT_JOURNEY.mostlyAtBirth,
-          points: DEFAULT_JOURNEY.points.map((p) => ({ ...p })),
-        }
-  );
-  const [advisorFeedback, setAdvisorFeedback] = useState<
-    PersistedAppState["advisorFeedback"]
-  >(() =>
-    typeof window !== "undefined" ? loadPersistedState().advisorFeedback : []
-  );
-  const [live, setLive] = useState(false);
+  const [initial] = useState(loadPersistedState);
+  const [inputs, setInputs] = useState(initial.inputs);
+  const [journey, setJourney] = useState(initial.journey);
+  const [advisorFeedback, setAdvisorFeedback] = useState(initial.advisorFeedback);
   const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
-  const [focusAreas, setFocusAreas] = useState<FocusAreaId[]>(() =>
-    typeof window !== "undefined"
-      ? loadPersistedState().focusAreas
-      : ["career", "daily", "relationship"]
-  );
-  const [navigatorPlan, setNavigatorPlan] = useState<NavigatorPlan | null>(() =>
-    typeof window !== "undefined"
-      ? loadPersistedState().navigatorPlan
-      : null
-  );
+  const [focusAreas, setFocusAreas] = useState(initial.focusAreas);
+  const [navigatorPlan, setNavigatorPlan] = useState(initial.navigatorPlan);
 
   const gaugeSize = useGaugeSize("default");
   const heroGaugeSize = useGaugeSize("hero");
@@ -124,19 +95,13 @@ export function MainApp({ session, onLogout }: MainAppProps) {
     navigatorPlan != null &&
     groupTasks(navigatorPlan, new Date()).today.some((t) => !t.completed);
 
-  useEffect(() => {
-    if (!live) return;
-    const id = setInterval(() => {
-      setInputs((prev) => ({
-        ...prev,
-        assets: driftMetric(prev.assets, 0, 100),
-        workload: driftMetric(prev.workload, 0, 100),
-        wardrobeUtilization: driftMetric(prev.wardrobeUtilization, 0, 100),
-        outfitSatisfaction: driftMetric(prev.outfitSatisfaction, 0, 100),
-      }));
-    }, 1400);
-    return () => clearInterval(id);
-  }, [live]);
+  const today = localDate(new Date());
+  function openJournal() {
+    setTab("metrics");
+    requestAnimationFrame(() => {
+      document.getElementById("daily-review")?.scrollIntoView({ block: "start" });
+    });
+  }
 
   useEffect(() => {
     if (!feedbackToast) return;
@@ -238,10 +203,9 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           <button
             className="toggle toggle--compact"
             type="button"
-            onClick={() => setLive((v) => !v)}
-            aria-pressed={live}
+            onClick={openJournal}
           >
-            {live ? "暂停" : "漂移"}
+            记今天
           </button>
           <button
             type="button"
@@ -350,7 +314,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
           <section className="concept-panel" aria-labelledby="concept-heading">
             <h2 id="concept-heading">阶段与指标</h2>
             <p>
-              下面每个数字都应对你有用。公式：多巴胺 ∝ <strong>资产 − 工作量</strong>；意义分结合你选的生活维度。
+              下面每个数字都应对你有用。公式：多巴胺 ∝ <strong>资产 − 工作量</strong>；意义分由多巴胺指数（50%）、生活利用率和穿搭满意度（各 25%）组成，仅供自我观察。
             </p>
             <dl className="stage-meta">
               <div>
@@ -371,7 +335,7 @@ export function MainApp({ session, onLogout }: MainAppProps) {
                       onChange={(e) =>
                         setInputs((prev) => ({
                           ...prev,
-                          age: Number(e.target.value) || 0,
+                          age: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
                         }))
                       }
                     />
@@ -386,7 +350,10 @@ export function MainApp({ session, onLogout }: MainAppProps) {
             </dl>
           </section>
 
-          <MetricSliders inputs={inputs} onChange={setInputs} />
+          <div id="daily-review">
+            <MetricSliders inputs={inputs} onChange={setInputs} />
+            <Journal focusAreas={focusAreas} key={today} today={today} inputs={inputs} name={session.displayName} />
+          </div>
 
           <section className="gauge-grid gauge-grid--metrics" aria-label="人生指标">
             {gauges.map((m) => (
